@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MexGrid App Studio | Hotel & Resort Booking (3D Real Stays)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(217, 119, 6, 0.20), transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(16, 185, 129, 0.14), transparent 50%),
+        #070605;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .perspective-wrap {
+      perspective: 1100px;
+    }
+    .stay-3d-card {
+      transform-style: preserve-3d;
+      --rx: 0deg;
+      --ry: 0deg;
+      --lift: 0px;
+      transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+      transition: transform 0.16s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      will-change: transform;
+    }
+    .stay-3d-card:hover {
+      --lift: -8px;
+      box-shadow: 0 26px 48px -12px rgba(245, 158, 11, 0.36), 0 14px 26px -8px rgba(0, 0, 0, 0.75);
+    }
+    .layer-3d-img {
+      transform: translateZ(18px);
+      transition: transform 0.22s ease-out;
+    }
+    .stay-3d-card:hover .layer-3d-img {
+      transform: translateZ(28px) scale(1.03);
+    }
+    .layer-3d-badge {
+      transform: translateZ(36px);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Luxury Hospitality Header -->
+  <header class="sticky top-0 z-40 bg-stone-950/95 backdrop-blur-xl border-b border-amber-500/35 px-3.5 py-2.5 shadow-xl">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center text-stone-950 font-black text-base sm:text-lg shadow-lg shadow-amber-500/30">
+          <i class="fas fa-hotel"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-black tracking-wide text-white truncate">
+            MEXGRID APP STUDIO • AURELIA STAYS 3D
+          </div>
+          <div class="text-[11px] font-bold text-amber-300 truncate">
+            Hotel, Resort & Residence Booking • Real Photo 3D Mode
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="switchTab('tabBookings')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-stone-900 hover:bg-stone-800 text-amber-300 border border-amber-500/40 cursor-pointer">
+          <i class="fas fa-suitcase-rolling mr-1"></i> Stays (<span id="headerStayCount">2</span>)
+        </button>
+        <button type="button" onclick="openOfferInbox()" class="px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow hover:opacity-95 transition cursor-pointer">
+          <i class="fas fa-tags mr-1"></i> Offer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Right Side Quick Dock -->
+  <aside class="hidden sm:flex fixed right-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-2 bg-stone-900/95 border border-amber-500/35 p-2 rounded-2xl shadow-2xl">
+    <button type="button" onclick="switchTab('tabStays')" title="Hotels, Resorts & Residences" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 text-sm flex items-center justify-center transition cursor-pointer">
+      <i class="fas fa-hotel"></i>
+    </button>
+    <button type="button" onclick="switchTab('tabBookings')" title="My Bookings" class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-sm flex items-center justify-center transition cursor-pointer">
+      <i class="fas fa-suitcase-rolling"></i>
+    </button>
+    <button type="button" onclick="switchTab('tabWallet')" title="Booking Wallet" class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-sm flex items-center justify-center transition cursor-pointer">
+      <i class="fas fa-wallet"></i>
+    </button>
+    <button type="button" onclick="openOfferInbox()" title="Offer & Plans" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-stone-950 text-sm flex items-center justify-center transition cursor-pointer">
+      <i class="fas fa-tags"></i>
+    </button>
+  </aside>
+
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-4 pt-4">
+
+    <!-- ==================== TAB 1: HOTEL, RESORT & RESIDENCE CATALOG ==================== -->
+    <section id="tabStays" class="space-y-4">
+
+      <!-- Luxury Hero Banner + Check-In / Nights / Guests Calculator -->
+      <div class="rounded-3xl bg-gradient-to-br from-amber-500/20 via-stone-900 to-emerald-600/15 border border-amber-400/45 p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/45">
+              <i class="fas fa-crown text-amber-300"></i> GLOBAL & INDIA HOSPITALITY RESERVATION ENGINE
+            </div>
+            <h1 class="text-xl sm:text-3xl font-black text-white leading-tight">
+              Choose Real Hotels, Resorts & Residences in Interactive 3D Mode
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-200 max-w-2xl leading-relaxed">
+              Browse realistic hotel, resort, and residence visuals with interactive 3D tilt depth, pick your stay nights and guests, and reserve instantly.
+            </p>
+          </div>
+
+          <!-- Stay Nights & Guest Selector -->
+          <div class="rounded-2xl bg-stone-950/90 border border-amber-400/40 p-3.5 sm:min-w-[295px] space-y-2.5">
+            <div class="text-[10px] font-extrabold uppercase text-amber-300">
+              <i class="fas fa-calendar-days mr-1"></i> Check-In Nights & Guests
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-stone-400">Stay Nights</label>
+                <select id="stayNightsSelect" onchange="updateStayCalc()" class="w-full mt-0.5 rounded-xl bg-stone-900 border border-stone-700 px-2.5 py-2 text-xs font-bold text-white">
+                  <option value="1">1 Night Stay</option>
+                  <option value="2" selected>2 Nights Stay</option>
+                  <option value="3">3 Nights Stay</option>
+                  <option value="5">5 Nights Residence</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-400">Guests</label>
+                <select id="stayGuestsSelect" onchange="updateStayCalc()" class="w-full mt-0.5 rounded-xl bg-stone-900 border border-stone-700 px-2.5 py-2 text-xs font-bold text-white">
+                  <option value="2 Guests" selected>2 Guests</option>
+                  <option value="4 Guests">4 Guests</option>
+                  <option value="6 Guests">6 Guests (Family)</option>
+                </select>
+              </div>
+            </div>
+            <div id="stayCalcBanner" class="text-[11px] font-extrabold text-amber-300">
+              Active Stay: 2 Nights • 2 Guests (Rate × 2)
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-2xl bg-stone-950/80 border border-amber-400/25 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <span class="text-stone-200 font-semibold">
+            <i class="fas fa-shield-halved text-amber-400 mr-1"></i>
+            <strong class="text-white">100% Genuine System</strong> • 50% Now & 50% After Delivery
+          </span>
+          <span class="text-amber-300 font-bold">
+            <i class="fas fa-award mr-1"></i> 3-Year Free Support on Delivered Features (New features/add-ons extra)
+          </span>
+        </div>
+      </div>
+
+      <!-- 4 Colorful Hospitality KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-gradient-to-br from-amber-500/25 to-stone-900 border border-amber-400/45 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-amber-300">PROPERTIES</span>
+            <i class="fas fa-building text-amber-400"></i>
+          </div>
+          <div class="text-lg sm:text-2xl font-black text-white mt-1">8 Suites</div>
+          <div class="text-[10px] text-amber-200 mt-0.5">Hotels, Resorts & Residences</div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-600/25 to-stone-900 border border-emerald-400/45 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-emerald-300">ACTIVE STAYS</span>
+            <i class="fas fa-suitcase-rolling text-emerald-400"></i>
+          </div>
+          <div id="kpiStayCount" class="text-lg sm:text-2xl font-black text-white mt-1">2 Bookings</div>
+          <div id="kpiStayValue" class="text-[10px] text-emerald-200 mt-0.5">$950.00 reserved</div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-sky-600/25 to-stone-900 border border-sky-400/45 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-sky-300">GUEST WALLET</span>
+            <i class="fas fa-wallet text-sky-400"></i>
+          </div>
+          <div id="kpiStayWallet" class="text-lg sm:text-2xl font-black text-white mt-1">$2,500.00</div>
+          <div class="text-[10px] text-sky-200 mt-0.5">Deposit & withdraw ready</div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-orange-500/25 to-stone-900 border border-orange-400/45 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-orange-300">OCCUPANCY</span>
+            <i class="fas fa-chart-line text-orange-400"></i>
+          </div>
+          <div class="text-lg sm:text-2xl font-black text-white mt-1">92% Live</div>
+          <div class="text-[10px] text-orange-200 mt-0.5">Instant room confirmation</div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="hCatALL" onclick="filterStayCat('ALL')" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer">
+            All Stays (8)
+          </button>
+          <button type="button" id="hCatHotel" onclick="filterStayCat('Hotel')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-stone-950 text-stone-300 border border-stone-700 hover:border-amber-400 cursor-pointer">
+            Luxury Hotels
+          </button>
+          <button type="button" id="hCatResort" onclick="filterStayCat('Resort')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-stone-950 text-stone-300 border border-stone-700 hover:border-emerald-400 cursor-pointer">
+            Private Resorts
+          </button>
+          <button type="button" id="hCatResidence" onclick="filterStayCat('Residence')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-stone-950 text-stone-300 border border-stone-700 hover:border-sky-400 cursor-pointer">
+            Residences
+          </button>
+          <button type="button" id="hCatDining" onclick="filterStayCat('Dining')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-stone-950 text-stone-300 border border-stone-700 hover:border-orange-400 cursor-pointer">
+            Spa & Dining
+          </button>
+        </div>
+
+        <div id="stayToast" class="text-xs font-extrabold text-amber-300"></div>
+      </div>
+
+      <!-- 8 Real-Look Hotel, Resort & Residence Cards with Interactive 3D Mode -->
+      <div id="stayCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Live Concierge & Reservation Activity Feed -->
+      <div class="rounded-3xl bg-gradient-to-br from-stone-900 via-amber-950/20 to-stone-900 border border-amber-500/35 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-black text-white">
+            <i class="fas fa-bell-concierge text-amber-400 mr-2"></i>Live Front-Desk & Reservation Feed
+          </h3>
+          <button type="button" onclick="simulateCheckInAlert()" class="px-3 py-1.5 rounded-xl text-[11px] font-black bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/45 cursor-pointer">
+            <i class="fas fa-key mr-1"></i> Simulate VIP Check-In
+          </button>
+        </div>
+
+        <div id="stayActivityFeed" class="space-y-2 text-xs">
+          <div class="rounded-xl bg-stone-950/85 border border-amber-500/30 px-3 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-stone-200">Imperial Palace Grand Hotel • Keycard #RS-901 active for 2 Nights</span>
+            <span class="font-extrabold text-amber-400 shrink-0">CONFIRMED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- English Description Box at the Bottom of Main Page -->
+      <div id="stayDescBox" class="rounded-3xl bg-gradient-to-br from-stone-900 via-amber-950/20 to-stone-900 border border-amber-400/45 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-black text-white">
+            <i class="fas fa-circle-info text-amber-400 mr-2"></i>Hotel & Resort Booking — Description Box
+          </h2>
+          <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/45">
+            20% OFF Today • 50% Now / 50% After Delivery
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-gradient-to-br from-amber-500/20 to-stone-950 border border-amber-400/35 p-3.5">
+            <h3 class="text-xs font-black text-amber-300 uppercase">What Type of System Is This?</h3>
+            <p class="text-xs text-stone-200 mt-1.5 leading-relaxed">
+              A premium Hotel, Resort & Residence Booking System with realistic property visuals, interactive 3D card depth, stay night/guest pricing, booking management, and a deposit/withdraw wallet.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-600/20 to-stone-950 border border-emerald-400/35 p-3.5">
+            <h3 class="text-xs font-black text-emerald-300 uppercase">What Is It Useful For?</h3>
+            <p class="text-xs text-stone-200 mt-1.5 leading-relaxed">
+              Allows guests to choose from multiple hotels, resorts, and residences, calculate stay totals, extend or cancel bookings, and manage wallet balances effortlessly.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-sky-600/20 to-stone-950 border border-sky-400/35 p-3.5">
+            <h3 class="text-xs font-black text-sky-300 uppercase">Where Can You Use It?</h3>
+            <p class="text-xs text-stone-200 mt-1.5 leading-relaxed">
+              Ideal for luxury hotels, beach & hill resorts, serviced residences, apartments, holiday stays, and hospitality groups in India and globally.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-orange-600/20 to-stone-950 border border-orange-400/35 p-3.5">
+            <h3 class="text-xs font-black text-orange-300 uppercase">3-Year Support & Add-Ons</h3>
+            <p class="text-xs text-stone-200 mt-1.5 leading-relaxed">
+              Any bug or issue in delivered features is fixed free for 3 years; brand-new features or extra add-ons requested later are charged separately.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MY BOOKINGS & STAY MANAGER ==================== -->
+    <section id="tabBookings" class="hidden space-y-4">
+      <div class="rounded-3xl bg-stone-900/95 border border-amber-500/35 p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-white">
+              <i class="fas fa-suitcase-rolling text-amber-400 mr-2"></i>Reserved Hotels, Resorts & Residences
+            </h2>
+            <p class="text-xs text-stone-300 mt-0.5">Extend stay nights or cancel a reservation with automatic wallet refund.</p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-400/45 text-right">
+            <div class="text-[10px] font-extrabold uppercase text-amber-200">Total Reserved</div>
+            <div id="stayTabTotal" class="text-lg sm:text-xl font-black text-amber-300">$950.00</div>
+          </div>
+        </div>
+
+        <div id="reservedStaysList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HOSPITALITY WALLET (DEPOSIT & WITHDRAW) ==================== -->
+    <section id="tabWallet" class="hidden space-y-4">
+      <div class="rounded-3xl bg-stone-900/95 border border-amber-500/35 p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-white">
+              <i class="fas fa-wallet text-amber-400 mr-2"></i>Aurelia Wallet — Deposit & Withdraw
+            </h2>
+            <p class="text-xs text-stone-300 mt-0.5">Add stay deposit funds or withdraw available balance anytime.</p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/45 text-right">
+            <div class="text-[10px] font-extrabold uppercase text-emerald-200">Wallet Balance</div>
+            <div id="walletTabBal" class="text-lg sm:text-xl font-black text-emerald-300">$2,500.00</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-600/20 via-teal-950/40 to-stone-950 border border-emerald-400/45 p-4 space-y-3">
+            <h3 class="text-base font-black text-emerald-300"><i class="fas fa-arrow-down mr-1.5"></i>Deposit Funds</h3>
+            <div>
+              <label class="text-xs font-bold text-stone-300">Payment Channel</label>
+              <select id="stayDepChan" class="w-full mt-1 rounded-xl bg-stone-950 border border-emerald-500/40 px-3 py-2.5 text-xs text-white">
+                <option value="UPI / INR Instant">UPI / INR Instant</option>
+                <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
+                <option value="Wire / Card Transfer">Wire / Card Transfer</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-stone-300">Deposit Amount ($)</label>
+              <input type="number" id="stayDepAmt" placeholder="e.g. 500" class="w-full mt-1 rounded-xl bg-stone-950 border border-emerald-500/40 px-3 py-2.5 text-sm text-white" />
+            </div>
+            <button type="button" onclick="doStayDeposit()" class="w-full py-3 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg hover:opacity-95 transition cursor-pointer">
+              <i class="fas fa-plus-circle mr-1"></i> Deposit Now
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-amber-600/20 via-orange-950/40 to-stone-950 border border-amber-400/45 p-4 space-y-3">
+            <h3 class="text-base font-black text-amber-300"><i class="fas fa-arrow-up mr-1.5"></i>Withdraw Funds</h3>
+            <div>
+              <label class="text-xs font-bold text-stone-300">Payout Channel</label>
+              <select id="stayWdChan" class="w-full mt-1 rounded-xl bg-stone-950 border border-amber-500/40 px-3 py-2.5 text-xs text-white">
+                <option value="UPI / INR Instant">UPI / INR Instant</option>
+                <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-stone-300">Withdraw Amount ($)</label>
+              <input type="number" id="stayWdAmt" placeholder="e.g. 300" class="w-full mt-1 rounded-xl bg-stone-950 border border-amber-500/40 px-3 py-2.5 text-sm text-white" />
+            </div>
+            <button type="button" onclick="doStayWithdraw()" class="w-full py-3 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-lg hover:opacity-95 transition cursor-pointer">
+              <i class="fas fa-paper-plane mr-1"></i> Withdraw Now
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-400 mb-2">Reservation & Wallet Ledger</h3>
+          <div id="stayWalletLedger" class="space-y-2 text-xs">
+            <div class="rounded-xl bg-stone-950/85 border border-emerald-500/30 px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-stone-200"><strong class="text-emerald-300">[DEPOSIT]</strong> Opening Demo Hospitality Wallet</span>
+              <span class="font-extrabold text-emerald-400">+$2,500.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Styled App Footer Card -->
+    <footer class="mt-6 rounded-3xl bg-gradient-to-b from-stone-900/95 to-stone-950 border border-amber-500/30 px-5 py-6 text-center shadow-xl">
+      <div class="text-lg font-black text-white tracking-tight">Hotel & Resort Booking</div>
+      <div class="text-xs text-stone-400 mt-1">MexGrid App Studio • 3D Real Hotel, Resort & Residence System</div>
+      <div class="flex flex-wrap items-center justify-center gap-5 mt-4 text-xs font-bold text-stone-300">
+        <button type="button" onclick="switchTab('tabStays')" class="hover:text-amber-300 transition cursor-pointer">Stays</button>
+        <button type="button" onclick="switchTab('tabBookings')" class="hover:text-emerald-300 transition cursor-pointer">Bookings</button>
+        <button type="button" onclick="openOfferInbox()" class="hover:text-orange-300 transition cursor-pointer">Offer</button>
+        <button type="button" onclick="scrollToStayAbout()" class="hover:text-sky-300 transition cursor-pointer">About</button>
+      </div>
+      <div class="text-[11px] text-stone-500 mt-4">© 2026 MexGrid App Studio. All Rights Reserved.</div>
+    </footer>
+  </main>
+
+  <!-- ==================== OFFER INBOX POPUP MODAL ==================== -->
+  <div id="offerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 overflow-y-auto">
+    <div class="w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl bg-stone-950 border border-amber-500/50 p-5 sm:p-6 relative shadow-2xl">
+      <button type="button" onclick="closeOfferInbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-800 hover:bg-stone-700 text-white flex items-center justify-center cursor-pointer">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div class="pr-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/45">
+          20% OFF TODAY • INR (₹) & CRYPTO (USDT) • 3-YEAR FREE SUPPORT
+        </span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-2">Hotel & Resort Booking — Premium Plans & Offer</h2>
+        <p class="text-xs text-stone-300 mt-1.5 leading-relaxed">
+          <strong class="text-white">Payment Rule:</strong> Pay 50% now and 50% after delivery.
+          <strong class="text-white">3-Year Support Rule:</strong> Any bug or issue in delivered features is fixed free for 3 years; brand-new features or extra add-ons requested later are charged separately.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mt-4">
+        <span class="text-xs font-bold text-stone-400 mr-1">Checkout Currency:</span>
+        <button type="button" id="currBtnINR" onclick="changeCurrency('INR')" class="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer">
+          Pay in INR (₹)
+        </button>
+        <button type="button" id="currBtnCRYPTO" onclick="changeCurrency('CRYPTO')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-200 border border-stone-700 cursor-pointer">
+          Pay in Crypto (USDT)
+        </button>
+      </div>
+
+      <div id="offerTiersGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4"></div>
+
+      <div class="mt-5 rounded-2xl bg-gradient-to-r from-stone-900 via-amber-950/35 to-stone-900 border border-amber-500/40 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div id="selectedOfferSummary" class="text-xs sm:text-sm font-black text-amber-300"></div>
+          <div class="text-[11px] text-stone-300 mt-0.5">100% Genuine • 50% Now / 50% After Delivery • 3-Year Free Support on Delivered Features</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="orderSelectedOffer()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md hover:opacity-95 transition cursor-pointer">
+            <i class="fab fa-whatsapp mr-1"></i> Order Now
+          </button>
+          <button type="button" onclick="paySelectedOffer()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-md hover:opacity-95 transition cursor-pointer">
+            <i class="fas fa-qrcode mr-1"></i> Pay Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback Pay Modal -->
+  <div id="fallbackPayModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="w-full max-w-md rounded-3xl bg-stone-950 border border-amber-500/50 p-5 relative shadow-2xl">
+      <button type="button" onclick="closeFallbackPay()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-800 text-white flex items-center justify-center cursor-pointer">
+        <i class="fas fa-times"></i>
+      </button>
+      <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/45">
+        PAY GATEWAY HANDOFF
+      </span>
+      <h3 class="text-lg font-black text-white mt-2">Proceed to Pay</h3>
+      <p id="fallbackPayMessage" class="text-xs text-stone-300 mt-2 leading-relaxed"></p>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button type="button" onclick="orderSelectedOffer()" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white cursor-pointer">
+          <i class="fab fa-whatsapp mr-1"></i> Confirm via WhatsApp
+        </button>
+        <button type="button" onclick="closeFallbackPay()" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-800 text-stone-200 cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-stone-950/95 backdrop-blur-xl border-t border-amber-500/35 px-2.5 py-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1.5">
+      <button type="button" id="nav_tabStays" onclick="switchTab('tabStays')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer">
+        <i class="fas fa-hotel"></i><span>Stays</span>
+      </button>
+      <button type="button" id="nav_tabBookings" onclick="switchTab('tabBookings')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 bg-stone-900 text-stone-300 hover:text-white cursor-pointer">
+        <i class="fas fa-suitcase-rolling"></i><span>Bookings</span>
+      </button>
+      <button type="button" id="nav_tabWallet" onclick="switchTab('tabWallet')" class="py-2 px-1 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 bg-stone-900 text-stone-300 hover:text-white cursor-pointer">
+        <i class="fas fa-wallet"></i><span>Wallet</span>
+      </button>
+      <button type="button" onclick="scrollToStayAbout()" class="py-2 px-1 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 bg-stone-900 text-stone-300 hover:text-white cursor-pointer">
+        <i class="fas fa-info-circle"></i><span>About</span>
+      </button>
+      <button type="button" onclick="openOfferInbox()" class="py-2 px-1 rounded-xl text-[11px] font-black flex flex-col items-center gap-0.5 bg-gradient-to-r from-amber-300 to-amber-500 text-stone-950 cursor-pointer">
+        <i class="fas fa-tags"></i><span>Offer</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const COMPANY_NAME = "MexGrid App Studio";
+    const APP_TITLE = "Hotel & Resort Booking";
+    const FALLBACK_WA = "919876543210";
+
+    const STAY_PLANS = [
+      {
+        id: "basic",
+        name: "Basic",
+        badge: "LUXURY ROOM & RESIDENCE SHOWCASE",
+        gradient: "from-amber-500/25 via-stone-900 to-stone-950 border-amber-400/50",
+        desc: "Realistic 3D hotel, resort & residence showcase, night/guest calculator & instant booking.",
+        inrReg: 35000, inrOff: 28000,
+        usdtReg: 450, usdtOff: 360
+      },
+      {
+        id: "middle",
+        name: "Middle",
+        badge: "LIVE DATE/GUEST BOOKING & WALLET",
+        gradient: "from-emerald-600/25 via-teal-950/60 to-stone-900 border-emerald-400/60",
+        desc: "Reservation night extension & cancellation refund manager plus deposit/withdraw wallet.",
+        inrReg: 65000, inrOff: 52000,
+        usdtReg: 850, usdtOff: 680
+      },
+      {
+        id: "full",
+        name: "Full",
+        badge: "COMPLETE HOTEL, RESORT & RESIDENCE SUITE",
+        gradient: "from-orange-600/25 via-amber-950/60 to-stone-900 border-orange-400/55",
+        desc: "Full multi-property hospitality showcase, front-desk feed & complete wallet ledger.",
+        inrReg: 110000, inrOff: 88000,
+        usdtReg: 1450, usdtOff: 1160
+      }
+    ];
+
+    // High-Resolution Realistic 3D Architectural & Resort Scene Renderer
+    function renderReal3DPropertyScene(cfg) {
+      const c = document.createElement("canvas");
+      c.width = 1200;
+      c.height = 760;
+      const ctx = c.getContext("2d");
+
+      // Golden Hour / Twilight Sky & Horizon Gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, 490);
+      sky.addColorStop(0, cfg.skyTop);
+      sky.addColorStop(0.58, cfg.skyMid);
+      sky.addColorStop(1, cfg.skyLow);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 1200, 490);
+
+      // Sun / Warm Glow Disc
+      const sun = ctx.createRadialGradient(840, 165, 12, 840, 165, 175);
+      sun.addColorStop(0, "rgba(255, 251, 235, 0.95)");
+      sun.addColorStop(0.35, "rgba(251, 191, 36, 0.45)");
+      sun.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = sun;
+      ctx.beginPath(); ctx.arc(840, 165, 175, 0, Math.PI * 2); ctx.fill();
+
+      // Distant Hills / Palms / Horizon
+      ctx.fillStyle = cfg.hillColor;
+      ctx.beginPath();
+      ctx.moveTo(0, 455);
+      ctx.quadraticCurveTo(280, 385, 620, 435);
+      ctx.quadraticCurveTo(940, 475, 1200, 415);
+      ctx.lineTo(1200, 500); ctx.lineTo(0, 500);
+      ctx.closePath();
+      ctx.fill();
+
+      // Foreground Deck / Water / Courtyard
+      const deck = ctx.createLinearGradient(0, 470, 0, 760);
+      deck.addColorStop(0, cfg.deckTop);
+      deck.addColorStop(1, "#090807");
+      ctx.fillStyle = deck;
+      ctx.fillRect(0, 470, 1200, 290);
+
+      if (cfg.scene === "grandHotel") {
+        // Multi-story 5-star hotel facade with warm lit windows & entrance canopy
+        const facade = ctx.createLinearGradient(250, 130, 740, 520);
+        facade.addColorStop(0, "#f5e6c8");
+        facade.addColorStop(0.6, "#c29b61");
+        facade.addColorStop(1, "#5c4322");
+        ctx.fillStyle = facade;
+        ctx.beginPath(); ctx.roundRect(260, 135, 460, 385, 14); ctx.fill();
+
+        // Roof cornice
+        ctx.fillStyle = "#292524";
+        ctx.fillRect(245, 118, 490, 22);
+
+        // Warm lit guest room windows
+        for (let r = 0; r < 5; r++) {
+          for (let col = 0; col < 6; col++) {
+            const wx = 295 + col * 68;
+            const wy = 172 + r * 58;
+            ctx.fillStyle = (r + col) % 3 === 0 ? "#fef08a" : "#fde68a";
+            ctx.fillRect(wx, wy, 36, 32);
+            ctx.strokeStyle = "#44403c";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(wx, wy, 36, 32);
+          }
+        }
+
+        // Grand entrance arch & warm light
+        ctx.fillStyle = "#1c1917";
+        ctx.fillRect(435, 445, 110, 75);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(420, 435, 140, 12);
+      } else if (cfg.scene === "poolResort") {
+        // Turquoise resort pool in foreground + tropical villa pavilion
+        const water = ctx.createLinearGradient(0, 495, 0, 760);
+        water.addColorStop(0, "#06b6d4");
+        water.addColorStop(0.5, "#0284c7");
+        water.addColorStop(1, "#0c4a6e");
+        ctx.fillStyle = water;
+        ctx.fillRect(0, 495, 1200, 265);
+
+        // Pool light ripples
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.45)";
+        ctx.lineWidth = 3;
+        for (let y = 535; y < 720; y += 38) {
+          ctx.beginPath();
+          ctx.moveTo(140, y);
+          ctx.quadraticCurveTo(600, y - 14, 1060, y);
+          ctx.stroke();
+        }
+
+        // Resort villa pavilion
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath(); ctx.roundRect(360, 240, 480, 235, 16); ctx.fill();
+        ctx.fillStyle = "#92400e";
+        ctx.beginPath();
+        ctx.moveTo(325, 245); ctx.lineTo(600, 145); ctx.lineTo(875, 245);
+        ctx.closePath();
+        ctx.fill();
+
+        // Open glowing veranda doors
+        ctx.fillStyle = "#fef08a";
+        ctx.fillRect(410, 290, 110, 145);
+        ctx.fillRect(545, 290, 110, 145);
+        ctx.fillRect(680, 290, 110, 145);
+      } else if (cfg.scene === "residenceTower") {
+        // Modern Serviced Residence Apartment Building with Balconies & Greenery
+        const res = ctx.createLinearGradient(290, 110, 780, 530);
+        res.addColorStop(0, "#e2e8f0");
+        res.addColorStop(0.55, "#94a3b8");
+        res.addColorStop(1, "#334155");
+        ctx.fillStyle = res;
+        ctx.beginPath(); ctx.roundRect(300, 115, 450, 415, 18); ctx.fill();
+
+        for (let r = 0; r < 6; r++) {
+          for (let col = 0; col < 5; col++) {
+            const bx = 330 + col * 82;
+            const by = 152 + r * 56;
+            ctx.fillStyle = "#bae6fd";
+            ctx.fillRect(bx, by, 54, 34);
+            // Balcony railing
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(bx - 4, by + 28, 62, 8);
+          }
+        }
+      } else {
+        // Luxury Lounge / Suite Interior Warm Glow
+        const wall = ctx.createLinearGradient(0, 80, 0, 540);
+        wall.addColorStop(0, "#451a03");
+        wall.addColorStop(0.6, "#78350f");
+        wall.addColorStop(1, "#292524");
+        ctx.fillStyle = wall;
+        ctx.fillRect(0, 80, 1200, 460);
+
+        // Floor-to-ceiling panoramic window view
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.roundRect(250, 130, 700, 295, 20); ctx.fill();
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(250, 130, 700, 295);
+
+        // Luxury sofa & warm table silhouette
+        ctx.fillStyle = "#1c1917";
+        ctx.beginPath(); ctx.roundRect(330, 435, 540, 85, 22); ctx.fill();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(600, 468, 22, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Bottom Property Nameplate inside Frame
+      ctx.fillStyle = "rgba(10, 9, 7, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(210, 624, 780, 92, 22);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = cfg.accent;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 31px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(cfg.title, 600, 664);
+
+      ctx.fillStyle = cfg.accent;
+      ctx.font = "800 19px system-ui, sans-serif";
+      ctx.fillText(cfg.subtitle, 600, 695);
+
+      return c.toDataURL("image/png");
+    }
+
+    const STAYS_LIST = [
+      {
+        id: "st1", cat: "Hotel", badge: "5-STAR HOTEL", name: "Imperial Palace Grand Hotel",
+        desc: "Luxury city hotel with king suites, warm concierge & morning buffet.", rate: 280.00,
+        img: renderReal3DPropertyScene({
+          scene: "grandHotel", accent: "#fbbf24",
+          skyTop: "#1e1b4b", skyMid: "#b45309", skyLow: "#fde68a",
+          hillColor: "#1c1917", deckTop: "#292524",
+          title: "IMPERIAL PALACE GRAND HOTEL", subtitle: "5-STAR CITY HOTEL • PER NIGHT RATE"
+        })
+      },
+      {
+        id: "st2", cat: "Hotel", badge: "ROYAL HERITAGE", name: "Royal Courtyard Heritage Hotel",
+        desc: "Classic palace architecture, arched corridors & royal hospitality.", rate: 220.00,
+        img: renderReal3DPropertyScene({
+          scene: "grandHotel", accent: "#f59e0b",
+          skyTop: "#31102f", skyMid: "#9d174d", skyLow: "#fdba74",
+          hillColor: "#271418", deckTop: "#292524",
+          title: "ROYAL COURTYARD HERITAGE HOTEL", subtitle: "HERITAGE STAY • INSTANT BOOKING"
+        })
+      },
+      {
+        id: "st3", cat: "Resort", badge: "POOL RESORT", name: "Azure Lagoon Pool Resort",
+        desc: "Tropical resort with crystal lagoon pool, sun loungers & private cabanas.", rate: 360.00,
+        img: renderReal3DPropertyScene({
+          scene: "poolResort", accent: "#2dd4bf",
+          skyTop: "#0369a1", skyMid: "#38bdf8", skyLow: "#fef08a",
+          hillColor: "#065f46", deckTop: "#0891b2",
+          title: "AZURE LAGOON POOL RESORT", subtitle: "TROPICAL POOL RESORT • GETAWAY"
+        })
+      },
+      {
+        id: "st4", cat: "Resort", badge: "SUNSET RESORT", name: "Coral Bay Sunset Resort",
+        desc: "Seaside resort retreat with sunset deck, beach access & live music.", rate: 290.00,
+        img: renderReal3DPropertyScene({
+          scene: "poolResort", accent: "#fb923c",
+          skyTop: "#4c1d95", skyMid: "#ea580c", skyLow: "#fde047",
+          hillColor: "#1e293b", deckTop: "#0284c7",
+          title: "CORAL BAY SUNSET RESORT", subtitle: "COASTAL RESORT • SUNSET VIEWS"
+        })
+      },
+      {
+        id: "st5", cat: "Residence", badge: "RESIDENCE", name: "Aurelia Serviced Residence",
+        desc: "Spacious furnished residence with private balcony, living area & kitchen.", rate: 195.00,
+        img: renderReal3DPropertyScene({
+          scene: "residenceTower", accent: "#38bdf8",
+          skyTop: "#0f172a", skyMid: "#0284c7", skyLow: "#bae6fd",
+          hillColor: "#1e293b", deckTop: "#1e293b",
+          title: "AURELIA SERVICED RESIDENCE", subtitle: "FURNISHED RESIDENCE • SHORT & LONG STAY"
+        })
+      },
+      {
+        id: "st6", cat: "Residence", badge: "SKY RESIDENCE", name: "Crown Executive Residence",
+        desc: "High-rise residential apartments ideal for families, executives & relocations.", rate: 250.00,
+        img: renderReal3DPropertyScene({
+          scene: "residenceTower", accent: "#fbbf24",
+          skyTop: "#1e293b", skyMid: "#475569", skyLow: "#fde68a",
+          hillColor: "#0f172a", deckTop: "#292524",
+          title: "CROWN EXECUTIVE RESIDENCE", subtitle: "MODERN APARTMENT RESIDENCE"
+        })
+      },
+      {
+        id: "st7", cat: "Dining", badge: "LOUNGE & SPA", name: "Golden Lounge & Wellness Suite",
+        desc: "Warm panoramic lounge, wellness therapy & evening refreshment suite.", rate: 150.00,
+        img: renderReal3DPropertyScene({
+          scene: "loungeSuite", accent: "#fbbf24",
+          skyTop: "#451a03", skyMid: "#92400e", skyLow: "#fde68a",
+          hillColor: "#292524", deckTop: "#1c1917",
+          title: "GOLDEN LOUNGE & WELLNESS SUITE", subtitle: "LUXURY LOUNGE & WELLNESS STAY"
+        })
+      },
+      {
+        id: "st8", cat: "Dining", badge: "FINE DINING", name: "Panorama Dining & Royal Stay",
+        desc: "Signature dining experience paired with luxury hospitality service.", rate: 175.00,
+        img: renderReal3DPropertyScene({
+          scene: "loungeSuite", accent: "#facc15",
+          skyTop: "#271418", skyMid: "#7c2d12", skyLow: "#fed7aa",
+          hillColor: "#1c1917", deckTop: "#292524",
+          title: "PANORAMA DINING & ROYAL STAY", subtitle: "SIGNATURE DINING & SUITE PACKAGE"
+        })
+      }
+    ];
+
+    let activeCurrency = "INR";
+    let activePlanId = "middle";
+    let activeStayCat = "ALL";
+    let stayWallet = 2500.00;
+
+    let reservedStays = [
+      { id: "RS-901", stayId: "st1", nights: 2, guests: "2 Guests", amount: 560.00 },
+      { id: "RS-902", stayId: "st5", nights: 2, guests: "2 Guests", amount: 390.00 }
+    ];
+
+    function attach3DTiltListeners() {
+      document.querySelectorAll(".stay-3d-card").forEach(card => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty("--ry", `${(px * 14).toFixed(2)}deg`);
+          card.style.setProperty("--rx", `${(-py * 14).toFixed(2)}deg`);
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.setProperty("--ry", "0deg");
+          card.style.setProperty("--rx", "0deg");
+        });
+      });
+    }
+
+    function formatCurrency(val, mode) {
+      return mode === "INR"
+        ? `₹${Number(val).toLocaleString("en-IN")}`
+        : `${Number(val).toLocaleString("en-US")} USDT`;
+    }
+
+    function getActivePlan() {
+      return STAY_PLANS.find(p => p.id === activePlanId) || STAY_PLANS[1];
+    }
+
+    function changeCurrency(mode) {
+      activeCurrency = mode;
+      const isINR = mode === "INR";
+      document.getElementById("currBtnINR").className = isINR
+        ? "px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer"
+        : "px-4 py-2 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-200 border border-stone-700 cursor-pointer";
+      document.getElementById("currBtnCRYPTO").className = !isINR
+        ? "px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer"
+        : "px-4 py-2 rounded-xl text-xs font-extrabold bg-stone-800 text-stone-200 border border-stone-700 cursor-pointer";
+      renderOfferPlans();
+    }
+
+    function choosePlan(id) {
+      activePlanId = id;
+      renderOfferPlans();
+    }
+
+    function renderOfferPlans() {
+      const container = document.getElementById("offerTiersGrid");
+      const plan = getActivePlan();
+      const totalOffer = activeCurrency === "INR" ? plan.inrOff : plan.usdtOff;
+      const halfAmt = totalOffer / 2;
+
+      container.innerHTML = STAY_PLANS.map(item => {
+        const selected = item.id === activePlanId;
+        const inrHalf = item.inrOff / 2;
+        const usdtHalf = item.usdtOff / 2;
+
+        return `
+          <div onclick="choosePlan('${item.id}')" class="rounded-2xl p-4 bg-gradient-to-br ${item.gradient} border transition cursor-pointer flex flex-col justify-between gap-3 ${selected ? "ring-2 ring-white/80 scale-[1.01]" : "opacity-95 hover:opacity-100"}">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-base font-black text-white">${item.name}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/50">20% OFF</span>
+              </div>
+              <div class="text-[10px] font-extrabold text-emerald-300 mt-0.5">${item.badge}</div>
+              <p class="text-xs text-stone-200 mt-1.5 leading-relaxed">${item.desc}</p>
+
+              <div class="mt-3 rounded-xl bg-stone-950/85 border border-white/10 p-3 space-y-2">
+                <div>
+                  <div class="text-[10px] font-bold uppercase text-amber-300">INR Rate</div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-xs line-through text-stone-400">₹${item.inrReg.toLocaleString("en-IN")}</span>
+                    <span class="text-lg font-black text-amber-300">₹${item.inrOff.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div class="text-[10px] text-stone-300">50% Now: ₹${inrHalf.toLocaleString("en-IN")} • After Delivery: ₹${inrHalf.toLocaleString("en-IN")}</div>
+                </div>
+
+                <div class="border-t border-stone-800 pt-2">
+                  <div class="text-[10px] font-bold uppercase text-emerald-300">Crypto Rate</div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-xs line-through text-stone-400">${item.usdtReg.toLocaleString("en-US")} USDT</span>
+                    <span class="text-lg font-black text-emerald-300">${item.usdtOff.toLocaleString("en-US")} USDT</span>
+                  </div>
+                  <div class="text-[10px] text-stone-300">50% Now: ${usdtHalf.toLocaleString("en-US")} USDT • After Delivery: ${usdtHalf.toLocaleString("en-US")} USDT</div>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-amber-200 mt-2">
+                3-Year Free Support on Delivered Features (New features/add-ons extra)
+              </div>
+            </div>
+
+            <button type="button" onclick="event.stopPropagation(); choosePlan('${item.id}'); orderSelectedOffer();" class="w-full py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${selected ? "bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-lg" : "bg-stone-950/90 hover:bg-stone-900 text-white border border-white/15"}">
+              Order Now (${item.name})
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("selectedOfferSummary").innerText =
+        `${plan.name} Selected — ${formatCurrency(totalOffer, activeCurrency)} (20% OFF | 50% Now: ${formatCurrency(halfAmt, activeCurrency)} • 50% After Delivery: ${formatCurrency(halfAmt, activeCurrency)})`;
+    }
+
+    function openOfferInbox() {
+      renderOfferPlans();
+      document.getElementById("offerModal").classList.remove("hidden");
+    }
+
+    function closeOfferInbox() {
+      document.getElementById("offerModal").classList.add("hidden");
+    }
+
+    function openFallbackPay(msg) {
+      document.getElementById("fallbackPayMessage").innerText = msg;
+      document.getElementById("fallbackPayModal").classList.remove("hidden");
+    }
+
+    function closeFallbackPay() {
+      document.getElementById("fallbackPayModal").classList.add("hidden");
+    }
+
+    function getParentWa() {
+      try {
+        if (window.parent && window.parent.globalSettings && window.parent.globalSettings.wa) {
+          return String(window.parent.globalSettings.wa).replace(/[^0-9]/g, "") || FALLBACK_WA;
+        }
+      } catch (_) {}
+      return FALLBACK_WA;
+    }
+
+    function orderSelectedOffer() {
+      const plan = getActivePlan();
+      const totalOffer = activeCurrency === "INR" ? plan.inrOff : plan.usdtOff;
+      const halfAmt = totalOffer / 2;
+      const wa = getParentWa();
+
+      const text =
+        `🚀 *NEW ORDER — ${COMPANY_NAME.toUpperCase()}*\n\n` +
+        `🏨 *System:* ${APP_TITLE}\n` +
+        `📦 *Plan:* ${plan.name} (20% OFF)\n` +
+        `💱 *Currency:* ${activeCurrency === "INR" ? "INR (₹)" : "Crypto (USDT)"}\n` +
+        `💰 *Offer Price:* ${formatCurrency(totalOffer, activeCurrency)}\n` +
+        `💳 *Split:* 50% Now (${formatCurrency(halfAmt, activeCurrency)}) + 50% After Delivery (${formatCurrency(halfAmt, activeCurrency)})\n` +
+        `🛡️ *Support:* 3-Year Free Support on Delivered Features (New features/add-ons charged separately)`;
+
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: "ORDER_DEMO_PLAN",
+            company: COMPANY_NAME,
+            app: APP_TITLE,
+            plan: plan.name,
+            currency: activeCurrency,
+            amount: totalOffer
+          }, "*");
+        }
+      } catch (_) {}
+
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function paySelectedOffer() {
+      const plan = getActivePlan();
+      const totalOffer = activeCurrency === "INR" ? plan.inrOff : plan.usdtOff;
+      const halfNow = totalOffer / 2;
+      const label = `${APP_TITLE} — ${plan.name} (${formatCurrency(halfNow, activeCurrency)} 50% Advance of ${formatCurrency(totalOffer, activeCurrency)})`;
+      let handedOff = false;
+
+      try {
+        const frames = [window.parent, window.top].filter(Boolean);
+        for (const frame of frames) {
+          if (typeof frame.openPayModal === "function") {
+            frame.openPayModal(label, halfNow, activeCurrency);
+            handedOff = true;
+            break;
+          }
+          if (typeof frame.openPay === "function") {
+            frame.openPay(label, halfNow, activeCurrency);
+            handedOff = true;
+            break;
+          }
+          if (frame !== window) {
+            frame.postMessage({
+              type: "OPEN_PAY",
+              company: COMPANY_NAME,
+              app: APP_TITLE,
+              plan: plan.name,
+              label: label,
+              amount: halfNow,
+              totalAmount: totalOffer,
+              currency: activeCurrency
+            }, "*");
+          }
+        }
+      } catch (_) {}
+
+      if (!handedOff) {
+        openFallbackPay(
+          `Selected: ${APP_TITLE} (${plan.name} Plan) • 50% Advance Due Now: ${formatCurrency(halfNow, activeCurrency)} (Total Offer: ${formatCurrency(totalOffer, activeCurrency)}). Your parent portal has been signaled via postMessage if hosted inside ${COMPANY_NAME}; you can also confirm via WhatsApp.`
+        );
+      }
+    }
+
+    function updateStayCalc() {
+      const nights = Number(document.getElementById("stayNightsSelect").value) || 2;
+      const guests = document.getElementById("stayGuestsSelect").value;
+      document.getElementById("stayCalcBanner").innerText = `Active Stay: ${nights} ${nights === 1 ? "Night" : "Nights"} • ${guests} (Rate × ${nights})`;
+    }
+
+    function simulateCheckInAlert() {
+      addStayFeed("VIP Guest Checked In • Digital Suite Key & Welcome Lounge Activated", "VIP CHECK-IN", true);
+    }
+
+    function syncStayUI() {
+      const count = reservedStays.length;
+      const totalVal = reservedStays.reduce((acc, b) => acc + b.amount, 0);
+      document.getElementById("headerStayCount").innerText = count;
+      document.getElementById("kpiStayCount").innerText = `${count} ${count === 1 ? "Booking" : "Bookings"}`;
+      document.getElementById("kpiStayValue").innerText = `$${totalVal.toLocaleString("en-US", { minimumFractionDigits: 2 })} reserved`;
+      document.getElementById("stayTabTotal").innerText = `$${totalVal.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+      document.getElementById("kpiStayWallet").innerText = `$${stayWallet.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+      document.getElementById("walletTabBal").innerText = `$${stayWallet.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+      renderReservedStays();
+    }
+
+    function filterStayCat(cat) {
+      activeStayCat = cat;
+      const cats = ["ALL", "Hotel", "Resort", "Residence", "Dining"];
+      cats.forEach(c => {
+        const el = document.getElementById("hCat" + c);
+        if (!el) return;
+        el.className = (c === cat)
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-stone-950 text-stone-300 border border-stone-700 hover:border-amber-400 cursor-pointer";
+      });
+      renderStaysCatalog();
+    }
+
+    function renderStaysCatalog() {
+      const grid = document.getElementById("stayCatalogGrid");
+      const list = activeStayCat === "ALL"
+        ? STAYS_LIST
+        : STAYS_LIST.filter(s => s.cat === activeStayCat);
+
+      grid.innerHTML = list.map(stay => `
+        <div class="perspective-wrap">
+          <div class="stay-3d-card rounded-2xl bg-stone-900/95 border border-stone-800 hover:border-amber-400/65 overflow-hidden flex flex-col justify-between shadow-xl h-full">
+            <div>
+              <div class="relative bg-stone-950 border-b border-stone-800/80 overflow-hidden">
+                <img src="${stay.img}" alt="${stay.name}" class="layer-3d-img w-full h-56 sm:h-60 object-cover block" />
+                <span class="layer-3d-badge absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black bg-stone-950/85 text-amber-300 border border-amber-400/45 shadow-lg">
+                  ${stay.badge}
+                </span>
+              </div>
+
+              <div class="p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="text-sm sm:text-base font-black text-white leading-snug">${stay.name}</h3>
+                  <span class="text-base font-black text-amber-300 shrink-0">$${stay.rate.toFixed(0)}<span class="text-[10px] text-stone-400">/nt</span></span>
+                </div>
+                <p class="text-xs text-stone-300 mt-1.5 leading-relaxed">${stay.desc}</p>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4">
+              <button type="button" onclick="reserveStayNow('${stay.id}')" class="w-full py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 hover:opacity-95 transition cursor-pointer">
+                <i class="fas fa-calendar-check mr-1"></i> Reserve Stay
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      attach3DTiltListeners();
+    }
+
+    function renderReservedStays() {
+      const box = document.getElementById("reservedStaysList");
+      if (!reservedStays.length) {
+        box.innerHTML = `<div class="rounded-2xl bg-stone-950/80 border border-stone-800 p-5 text-center text-xs text-stone-400">No active reservations yet. Select a hotel, resort, or residence from the Stays tab.</div>`;
+        return;
+      }
+
+      box.innerHTML = reservedStays.map(b => {
+        const stay = STAYS_LIST.find(s => s.id === b.stayId) || STAYS_LIST[0];
+        return `
+          <div class="rounded-2xl bg-stone-950/90 border border-stone-800 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <img src="${stay.img}" alt="${stay.name}" class="w-24 h-16 rounded-xl object-cover shrink-0 border border-stone-800" />
+              <div>
+                <div class="text-xs sm:text-sm font-black text-white">${stay.name} <span class="text-[10px] text-amber-300 font-extrabold">(${b.id} • ${b.nights} Nights)</span></div>
+                <div class="text-[11px] text-emerald-300 font-bold">${b.guests} • Reserved Total: $${b.amount.toFixed(2)}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="addStayNight('${b.id}')" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 font-extrabold text-[11px] cursor-pointer">
+                +1 Night
+              </button>
+              <button type="button" onclick="cancelReservation('${b.id}')" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-500/35 font-extrabold text-[11px] cursor-pointer">
+                Cancel
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addStayFeed(msg, tag, gold = true) {
+      const box = document.getElementById("stayActivityFeed");
+      const row = document.createElement("div");
+      row.className = `rounded-xl bg-stone-950/85 border ${gold ? "border-amber-500/35" : "border-emerald-500/35"} px-3 py-2.5 flex items-center justify-between gap-2`;
+      row.innerHTML = `<span class="text-stone-200">${msg}</span><span class="font-extrabold ${gold ? "text-amber-400" : "text-emerald-400"} shrink-0">${tag}</span>`;
+      box.prepend(row);
+    }
+
+    function addStayLedger(tag, detail, amtStr, isPos = true) {
+      const box = document.getElementById("stayWalletLedger");
+      const row = document.createElement("div");
+      row.className = `rounded-xl bg-stone-950/85 border ${isPos ? "border-emerald-500/35" : "border-amber-500/35"} px-3.5 py-2.5 flex items-center justify-between gap-2`;
+      row.innerHTML = `
+        <span class="text-stone-200"><strong class="${isPos ? "text-emerald-300" : "text-amber-300"}">[${tag}]</strong> ${detail}</span>
+        <span class="font-extrabold ${isPos ? "text-emerald-400" : "text-amber-400"} shrink-0">${amtStr}</span>
+      `;
+      box.prepend(row);
+    }
+
+    function reserveStayNow(stayId) {
+      const stay = STAYS_LIST.find(s => s.id === stayId);
+      if (!stay) return;
+      const nights = Number(document.getElementById("stayNightsSelect").value) || 2;
+      const guests = document.getElementById("stayGuestsSelect").value;
+      const totalCost = stay.rate * nights;
+
+      if (stayWallet < totalCost) {
+        alert("Insufficient hospitality wallet balance. Deposit funds in the Wallet tab first.");
+        return;
+      }
+
+      stayWallet -= totalCost;
+      const code = "RS-" + Math.floor(100 + Math.random() * 900);
+      reservedStays.unshift({
+        id: code,
+        stayId: stay.id,
+        nights,
+        guests,
+        amount: totalCost
+      });
+
+      syncStayUI();
+      document.getElementById("stayToast").innerText = `Reserved ${stay.name} (${nights} Nights) for $${totalCost.toFixed(0)}!`;
+      addStayFeed(`Reserved ${stay.name} (${nights} Nights, ${guests}) • Code ${code}`, "RESERVED", true);
+      addStayLedger("BOOKING", `${stay.name} (${nights}N)`, `-$${totalCost.toFixed(2)}`, false);
+    }
+
+    function addStayNight(bookingId) {
+      const b = reservedStays.find(item => item.id === bookingId);
+      const stay = b ? STAYS_LIST.find(s => s.id === b.stayId) : null;
+      if (!b || !stay) return;
+      if (stayWallet < stay.rate) {
+        alert("Insufficient wallet balance to add another night.");
+        return;
+      }
+      stayWallet -= stay.rate;
+      b.nights += 1;
+      b.amount += stay.rate;
+      syncStayUI();
+      addStayFeed(`Extended ${b.id} (${stay.name}) to ${b.nights} Nights (+$${stay.rate.toFixed(0)})`, "EXTENDED", false);
+      addStayLedger("EXTEND", `${b.id} +1 Night`, `-$${stay.rate.toFixed(2)}`, false);
+    }
+
+    function cancelReservation(bookingId) {
+      const idx = reservedStays.findIndex(item => item.id === bookingId);
+      if (idx === -1) return;
+      const [removed] = reservedStays.splice(idx, 1);
+      stayWallet += removed.amount;
+      syncStayUI();
+      addStayFeed(`Cancelled ${removed.id} • Refunded $${removed.amount.toFixed(2)} to wallet`, "REFUNDED", false);
+      addStayLedger("REFUND", `Cancelled ${removed.id}`, `+$${removed.amount.toFixed(2)}`, true);
+    }
+
+    function doStayDeposit() {
+      const amt = Number(document.getElementById("stayDepAmt").value);
+      const chan = document.getElementById("stayDepChan").value;
+      if (!amt || amt <= 0) {
+        alert("Enter a valid deposit amount.");
+        return;
+      }
+      stayWallet += amt;
+      document.getElementById("stayDepAmt").value = "";
+      syncStayUI();
+      addStayLedger("DEPOSIT", `Added via ${chan}`, `+$${amt.toFixed(2)}`, true);
+      addStayFeed(`Deposited +$${amt.toFixed(2)} (${chan})`, "DEPOSIT", false);
+    }
+
+    function doStayWithdraw() {
+      const amt = Number(document.getElementById("stayWdAmt").value);
+      const chan = document.getElementById("stayWdChan").value;
+      if (!amt || amt <= 0 || amt > stayWallet) {
+        alert("Enter a valid withdrawal amount within wallet balance.");
+        return;
+      }
+      stayWallet -= amt;
+      document.getElementById("stayWdAmt").value = "";
+      syncStayUI();
+      addStayLedger("WITHDRAW", `Sent via ${chan}`, `-$${amt.toFixed(2)}`, false);
+      addStayFeed(`Withdrew -$${amt.toFixed(2)} (${chan})`, "WITHDRAW", true);
+    }
+
+    function scrollToStayAbout() {
+      switchTab("tabStays");
+      setTimeout(() => {
+        document.getElementById("stayDescBox")?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    }
+
+    function switchTab(id) {
+      ["tabStays", "tabBookings", "tabWallet"].forEach(tab => {
+        document.getElementById(tab)?.classList.add("hidden");
+        const navBtn = document.getElementById("nav_" + tab);
+        if (navBtn) {
+          navBtn.className = "py-2 px-1 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 bg-stone-900 text-stone-300 hover:text-white cursor-pointer";
+        }
+      });
+      document.getElementById(id)?.classList.remove("hidden");
+      const activeNav = document.getElementById("nav_" + id);
+      if (activeNav) {
+        activeNav.className = "py-2 px-1 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 cursor-pointer";
+      }
+    }
+
+    renderStaysCatalog();
+    syncStayUI();
+    renderOfferPlans();
+  </script>
+</body>
+</html>
